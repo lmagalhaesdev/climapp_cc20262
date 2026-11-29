@@ -14,15 +14,16 @@ class WeatherService {
     final List<WeatherForecastModel> listCity = [];
 
     for (var city in listCitySearch) {
-      final uri =
-          '${enumEnv.API_BASE_URL}?key=${enumEnv.API_KEY}&city_name=$city';
+      final uri = Uri.parse(
+        enumEnv.API_BASE_URL,
+      ).replace(queryParameters: {'key': enumEnv.API_KEY, 'city_name': city});
       final response = await http
-          .get(Uri.parse(uri))
+          .get(uri)
           .timeout(
             const Duration(seconds: 5),
             onTimeout: () {
               throw TimeoutException(
-                "Deu ruim nas internet, vá botar crédito seu pobre",
+                'Tempo limite excedido ao consultar a previsao do clima.',
               );
             },
           );
@@ -32,7 +33,7 @@ class WeatherService {
         listCity.add(model);
       } else {
         throw HttpException(
-          'Deu ruim no HGBrasil, a culpa não é minha. Código: ${response.statusCode}',
+          'Falha na API de clima (HTTP ${response.statusCode}).',
         );
       }
     }
