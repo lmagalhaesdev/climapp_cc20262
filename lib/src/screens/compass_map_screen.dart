@@ -7,6 +7,7 @@ import '../services/location_service.dart';
 import '../widgets/compass_info_panel_widget.dart';
 import '../widgets/compass_status_widgets.dart';
 import '../widgets/floating_compass_widget.dart';
+import '../widgets/compass_user_marker_widget.dart';
 
 class CompassMapScreen extends StatefulWidget {
   const CompassMapScreen({super.key});
@@ -132,8 +133,9 @@ class _CompassMapView extends StatelessWidget {
     return StreamBuilder<CompassEvent>(
       stream: FlutterCompass.events,
       builder: (context, snapshot) {
-        final double heading = snapshot.data?.heading ?? 0.0;
+        final double? heading = snapshot.data?.heading;
         final double? accuracy = snapshot.data?.accuracy;
+        final availableHeading = heading ?? 0.0;
 
         return Stack(
           children: [
@@ -154,11 +156,7 @@ class _CompassMapView extends StatelessWidget {
                       point: currentPosition,
                       width: 60,
                       height: 60,
-                      child: const Icon(
-                        Icons.navigation,
-                        color: Colors.blueAccent,
-                        size: 44,
-                      ),
+                      child: CompassUserMarkerWidget(heading: availableHeading),
                     ),
                   ],
                 ),
@@ -167,7 +165,19 @@ class _CompassMapView extends StatelessWidget {
             Positioned(
               top: 16,
               right: 16,
-              child: FloatingCompassWidget(heading: heading),
+              child: Column(
+                children: [
+                  FloatingCompassWidget(heading: availableHeading),
+                  if (heading == null)
+                    const Padding(
+                      padding: EdgeInsets.only(top: 6),
+                      child: Text(
+                        'Bussola indisponivel',
+                        style: TextStyle(color: Colors.white, fontSize: 11),
+                      ),
+                    ),
+                ],
+              ),
             ),
             Positioned(
               bottom: 24,
@@ -175,7 +185,7 @@ class _CompassMapView extends StatelessWidget {
               right: 16,
               child: CompassInfoPanelWidget(
                 position: currentPosition,
-                heading: heading,
+                heading: availableHeading,
                 accuracy: accuracy,
               ),
             ),

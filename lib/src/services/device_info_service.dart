@@ -10,8 +10,11 @@ class DeviceInfoService {
       final String? countryCode = await _channel.invokeMethod(
         'getDeviceCountry',
       );
-      return countryCode ?? "Deu Ruim";
+      return countryCode ?? '';
     } on PlatformException {
-      return "Deu Ruim";
+      return '';
+    } on MissingPluginException {
+      return '';
     }
+  }
 }

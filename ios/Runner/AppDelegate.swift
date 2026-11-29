@@ -12,5 +12,17 @@ import UIKit
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+
+    let countryChannel = FlutterMethodChannel(
+      name: "br.dev.yago.climapp/device",
+      binaryMessenger: engineBridge.engine.binaryMessenger
+    )
+    countryChannel.setMethodCallHandler { call, result in
+      guard call.method == "getDeviceCountry" else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      result(Locale.current.regionCode?.uppercased() ?? "")
+    }
   }
 }
