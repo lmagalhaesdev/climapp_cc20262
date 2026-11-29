@@ -11,8 +11,7 @@ class DeviceInfoService {
         'getDeviceCountry',
       );
       return countryCode ?? "Deu Ruim";
-    } on PlatformException catch (_) {
+    } on PlatformException {
       return "Deu Ruim";
     }
-  }
 }
