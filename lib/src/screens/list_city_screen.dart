@@ -114,11 +114,12 @@ class _ListCityScreenState extends State<ListCityScreen> {
               Expanded(
                 child: Consumer<ListCityController>(
                   builder: (context, controller, child) {
-                    if (controller.isLoading) {
+                    if (controller.isLoading && controller.allCities.isEmpty) {
                       return const Center(child: CircularProgressIndicator());
                     }
                     // Mensagem de erro caso não consiga obter os dados
-                    if (controller.errorMessage.isNotEmpty) {
+                    if (controller.errorMessage.isNotEmpty &&
+                        controller.filteredCities.isEmpty) {
                       return RefreshIndicator(
                         onRefresh: controller.loadCities,
                         color: const Color(0xFF7693FF),
@@ -147,9 +148,25 @@ class _ListCityScreenState extends State<ListCityScreen> {
                       color: const Color(0xFF7693FF),
                       child: ListView.builder(
                         physics: const AlwaysScrollableScrollPhysics(),
-                        itemCount: controller.filteredCities.length,
+                        itemCount:
+                            controller.filteredCities.length +
+                            (controller.errorMessage.isNotEmpty ? 1 : 0),
                         itemBuilder: (context, index) {
-                          final city = controller.filteredCities[index];
+                          if (controller.errorMessage.isNotEmpty &&
+                              index == 0) {
+                            return Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              child: Text(
+                                controller.errorMessage,
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(color: Colors.white70),
+                              ),
+                            );
+                          }
+                          final cityIndex =
+                              index -
+                              (controller.errorMessage.isNotEmpty ? 1 : 0);
+                          final city = controller.filteredCities[cityIndex];
                           return CityTileWidget(
                             cityName: city.cityName,
                             icon: city.conditionSlug,

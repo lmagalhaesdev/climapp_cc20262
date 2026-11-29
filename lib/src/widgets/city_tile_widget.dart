@@ -25,7 +25,20 @@ class CityTileWidget extends StatelessWidget {
         borderRadius: BorderRadius.circular(15),
         child: ListTile(
           onTap: onTap,
-          leading: SvgPicture.network('${envEnum.IMAGE_URL}$icon.svg'),
+          leading: icon.isEmpty
+              ? const Icon(Icons.cloud, color: Colors.white70, size: 36)
+              : SvgPicture.network(
+                  '${envEnum.IMAGE_URL}$icon.svg',
+                  placeholderBuilder: (_) => const SizedBox(
+                    width: 36,
+                    height: 36,
+                    child: Center(
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                  ),
+                  errorBuilder: (_, _, _) =>
+                      const Icon(Icons.cloud, color: Colors.white70, size: 36),
+                ),
           titleTextStyle: const TextStyle(fontSize: 20),
           textColor: Colors.white,
           title: Text(cityName, textAlign: TextAlign.center),

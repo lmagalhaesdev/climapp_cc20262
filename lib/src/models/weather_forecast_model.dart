@@ -22,6 +22,7 @@ class WeatherForecastModel {
   final String cityName;
   final String timezone;
   final List<ForecastModel> forecast;
+  final bool isCached;
 
   WeatherForecastModel({
     required this.temp,
@@ -45,6 +46,7 @@ class WeatherForecastModel {
     required this.cityName,
     required this.timezone,
     required this.forecast,
+    this.isCached = false,
   });
 
   Map<String, dynamic> toMap() {
@@ -98,6 +100,7 @@ class WeatherForecastModel {
       forecast: (json['forecast'] as List)
           .map((item) => ForecastModel.fromJson(item))
           .toList(),
+      isCached: json['is_cached'] as bool? ?? false,
     );
   }
 }

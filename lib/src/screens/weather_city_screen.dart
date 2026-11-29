@@ -9,7 +9,7 @@ class WeatherCityScreen extends StatefulWidget {
   final WeatherForecastModel weatherForecastModel;
 
   @override
-  _WeatherCityScreenState createState() => _WeatherCityScreenState();
+  State<WeatherCityScreen> createState() => _WeatherCityScreenState();
 }
 
 class _WeatherCityScreenState extends State<WeatherCityScreen> {
@@ -50,13 +50,36 @@ class _WeatherCityScreenState extends State<WeatherCityScreen> {
                 ),
                 child: Column(
                   children: [
+                    if (widget.weatherForecastModel.isCached)
+                      const Padding(
+                        padding: EdgeInsets.only(bottom: 8),
+                        child: Text(
+                          'Previsao salva neste dispositivo',
+                          style: TextStyle(color: Colors.white70, fontSize: 12),
+                        ),
+                      ),
                     Text(
                       'Hoje: ${widget.weatherForecastModel.date}',
                       style: TextStyle(fontSize: 20, fontWeight: .w600),
                     ),
-                    SvgPicture.network(
-                      '${envEnum.IMAGE_URL}${widget.weatherForecastModel.conditionSlug}.svg',
-                    ),
+                    widget.weatherForecastModel.conditionSlug.isEmpty
+                        ? const Icon(
+                            Icons.cloud,
+                            size: 64,
+                            color: Colors.white70,
+                          )
+                        : SvgPicture.network(
+                            '${envEnum.IMAGE_URL}${widget.weatherForecastModel.conditionSlug}.svg',
+                            placeholderBuilder: (_) => const SizedBox(
+                              height: 64,
+                              child: Center(child: CircularProgressIndicator()),
+                            ),
+                            errorBuilder: (_, _, _) => const Icon(
+                              Icons.cloud,
+                              size: 64,
+                              color: Colors.white70,
+                            ),
+                          ),
                     Text(
                       '${widget.weatherForecastModel.temp}°',
                       style: TextStyle(fontSize: 50, fontWeight: .bold),
@@ -66,78 +89,88 @@ class _WeatherCityScreenState extends State<WeatherCityScreen> {
                       style: TextStyle(fontSize: 20),
                     ),
                     SizedBox(height: 20),
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.thermostat,
-                          color: Colors.redAccent,
-                          size: 33,
-                        ),
-                        Text(
-                          "Min/Max:",
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 21,
-                          ),
-                        ),
-                        Expanded(
-                          child: Text(
-                            "${widget.weatherForecastModel.forecast[0].min}°/${widget.weatherForecastModel.forecast[0].max}°",
-                            textAlign: TextAlign.right,
-                            style: TextStyle(fontSize: 21),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(height: 20),
-              ConstrainedBox(
-                constraints: BoxConstraints(maxHeight: 250),
-                child: CarouselView(
-                  controller: _controller,
-                  itemExtent: 200,
-                  shrinkExtent: 200,
-                  children: List<Widget>.generate(
-                    widget.weatherForecastModel.forecast.length,
-                    (int index) => Container(
-                      padding: EdgeInsets.all(16.0),
-                      decoration: BoxDecoration(
-                        color: Color(0xFF05051F).withValues(alpha: 0.85),
-                        borderRadius: BorderRadius.all(Radius.circular(15)),
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    if (widget.weatherForecastModel.forecast.isNotEmpty)
+                      Row(
                         children: [
-                          Text(
-                            widget.weatherForecastModel.forecast[index].weekday,
-                            style: TextStyle(fontSize: 20, fontWeight: .w600),
+                          Icon(
+                            Icons.thermostat,
+                            color: Colors.redAccent,
+                            size: 33,
                           ),
-                          const SizedBox(height: 4),
                           Text(
-                            '(${widget.weatherForecastModel.forecast[index].date})',
-                            style: TextStyle(fontSize: 16),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 8),
-                            child: Image.network(
-                              "${envEnum.MOON_PHASE_URL}${widget.weatherForecastModel.forecast[index].moonPhase}.png",
+                            "Min/Max:",
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 21,
                             ),
                           ),
-                          Text(
-                            '${widget.weatherForecastModel.forecast[index].min.toString()}/${widget.weatherForecastModel.forecast[index].max.toString()}°',
-                            style: TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.bold,
+                          Expanded(
+                            child: Text(
+                              "${widget.weatherForecastModel.forecast[0].min}°/${widget.weatherForecastModel.forecast[0].max}°",
+                              textAlign: TextAlign.right,
+                              style: TextStyle(fontSize: 21),
                             ),
                           ),
                         ],
                       ),
+                  ],
+                ),
+              ),
+              SizedBox(height: 20),
+              if (widget.weatherForecastModel.forecast.isNotEmpty)
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: 250),
+                  child: CarouselView(
+                    controller: _controller,
+                    itemExtent: 200,
+                    shrinkExtent: 200,
+                    children: List<Widget>.generate(
+                      widget.weatherForecastModel.forecast.length,
+                      (int index) => Container(
+                        padding: EdgeInsets.all(16.0),
+                        decoration: BoxDecoration(
+                          color: Color(0xFF05051F).withValues(alpha: 0.85),
+                          borderRadius: BorderRadius.all(Radius.circular(15)),
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              widget
+                                  .weatherForecastModel
+                                  .forecast[index]
+                                  .weekday,
+                              style: TextStyle(fontSize: 20, fontWeight: .w600),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              '(${widget.weatherForecastModel.forecast[index].date})',
+                              style: TextStyle(fontSize: 16),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              child: Image.network(
+                                "${envEnum.MOON_PHASE_URL}${widget.weatherForecastModel.forecast[index].moonPhase}.png",
+                                errorBuilder: (_, _, _) => const Icon(
+                                  Icons.nightlight_round,
+                                  color: Colors.white70,
+                                  size: 48,
+                                ),
+                              ),
+                            ),
+                            Text(
+                              '${widget.weatherForecastModel.forecast[index].min.toString()}/${widget.weatherForecastModel.forecast[index].max.toString()}°',
+                              style: TextStyle(
+                                fontSize: 24,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                 ),
-              ),
             ],
           ),
         ),
